@@ -1,4 +1,4 @@
-# Vooolume — Material Volume Painter
+# Volume — Material Volume Painter
 
 Vooolume is a zero-dependency, browser-based volumetric material painter built with HTML5 Canvas, CSS, and vanilla JavaScript. It maintains a real-time heightfield, color buffer, and material buffer to compute surface normals and Blinn-Phong lighting dynamically as you paint or drag the light compass.
 
