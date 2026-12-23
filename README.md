@@ -12,7 +12,3 @@ Vooolume is a zero-dependency, browser-based volumetric material painter built w
 - **Symmetry & Guides:** Off, Horizontal, Vertical, and Radial mirroring with configurable slice counts and axis guides.
 - **Editing & Export:** Undo/Redo history (`Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`), brush resizing (`[` / `]`), Clear, and PNG export.
 
-## Running Locally or on GitHub Pages
-
-1. Upload `.gitignore`, `README.md`, and `index.html` to the root of your GitHub repository.
-2. Open `index.html` directly in a modern browser, or enable **GitHub Pages** in **Settings → Pages** (Branch: `main`, Folder: `/ (root)`).
