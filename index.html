@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vooolume — Material Volume Painter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <canvas id="paintCanvas"></canvas>
+  <canvas id="guideCanvas"></canvas>
+
+  <!-- Top Toolbar -->
+  <div class="panel topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span>Vooolume</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnUndo" title="Undo (⌘Z)">Undo</button>
+      <button class="btn" id="btnRedo" title="Redo (⌘⇧Z)">Redo</button>
+      <button class="btn" id="btnClear">Clear</button>
+      <button class="btn btn-primary" id="btnExport">Export PNG</button>
+    </div>
+  </div>
+
+  <!-- Left Brush Selector -->
+  <div class="panel brush-dock">
+    <div class="section-label">Materials</div>
+    <div id="brushList" style="display:flex; flex-direction:inherit; gap:6px;"></div>
+  </div>
+
+  <!-- Right Inspector -->
+  <div class="panel inspector">
+    <!-- Light Compass -->
+    <div>
+      <div class="section-label" style="padding:0 0 6px;">Light Direction</div>
+      <div class="light-box">
+        <div id="lightDial"><div id="lightKnob"></div></div>
+        <div class="light-info">
+          <div>Drag dial to re-light the entire drawing.</div>
+          <div id="valLight" style="color:var(--text); font-weight:600;">315° · 42°</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Volume Mode -->
+    <div>
+      <div class="section-label" style="padding:0 0 6px;">Volume Mode</div>
+      <div class="mode-group" id="modeGroup">
+        <button class="mode-btn active" data-mode="fuse">Fuse</button>
+        <button class="mode-btn" data-mode="stack">Stack</button>
+        <button class="mode-btn" data-mode="press">Press</button>
+        <button class="mode-btn" data-mode="cut">Cut</button>
+      </div>
+    </div>
+
+    <!-- Brush Size & Depth -->
+    <div class="control">
+      <div class="control-head">
+        <span>Brush Size</span>
+        <span class="control-val" id="valSize">44 px</span>
+      </div>
+      <input type="range" id="rangeSize" min="8" max="140" step="1" value="44" />
+    </div>
+
+    <div class="control">
+      <div class="control-head">
+        <span>Depth / Height</span>
+        <span class="control-val" id="valDepth">1.00</span>
+      </div>
+      <input type="range" id="rangeDepth" min="0.15" max="2.5" step="0.05" value="1.0" />
+    </div>
+
+    <div class="control" id="ribsControl" style="display:none;">
+      <div class="control-head">
+        <span>Rib Count</span>
+        <span class="control-val" id="valRibs">5</span>
+      </div>
+      <input type="range" id="rangeRibs" min="2" max="8" step="1" value="5" />
+    </div>
+
+    <!-- Per-Brush Material Tuning -->
+    <div class="tuning-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="section-label" style="padding:0;">Material Tuning</div>
+        <button class="btn" id="btnResetParams" style="padding:2px 6px; font-size:10px;">Reset</button>
+      </div>
+      <div class="tint-row">
+        <span>Base Color</span>
+        <div class="tint-picker-wrap">
+          <span id="valTintHex" style="font-variant-numeric:tabular-nums; font-size:10px;">#d68060</span>
+          <input type="color" id="inputTintColor" value="#d68060" />
+        </div>
+      </div>
+      <div id="dynamicParams" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <!-- Custom Texture + Depth Map Uploader -->
+    <div class="upload-box" id="uploadDropZone">
+      <div class="section-label" style="padding:0;">Custom Texture Brush</div>
+      <div class="upload-row">
+        <span class="tex-status" id="colorTexStatus">Color: none</span>
+        <label class="file-label">
+          Color
+          <input type="file" id="inputColorTex" accept="image/*" style="display:none;" />
+        </label>
+      </div>
+      <div class="upload-row">
+        <span class="tex-status" id="depthTexStatus">Depth: none</span>
+        <label class="file-label">
+          Depth Map
+          <input type="file" id="inputDepthTex" accept="image/*" style="display:none;" />
+        </label>
+      </div>
+      <div style="font-size:10px; color:var(--muted); text-align:center;">Or drag &amp; drop images here</div>
+      <button class="btn btn-primary" id="btnUseCustom" style="justify-content:center; width:100%;">Use Custom Brush</button>
+    </div>
+
+    <!-- Mirroring -->
+    <div>
+      <div class="section-label" style="padding:0 0 6px;">Mirroring</div>
+      <div class="mode-group" id="mirrorGroup">
+        <button class="mode-btn active" data-mirror="off">Off</button>
+        <button class="mode-btn" data-mirror="h">H</button>
+        <button class="mode-btn" data-mirror="v">V</button>
+        <button class="mode-btn" data-mirror="radial">Radial</button>
+      </div>
+      <div class="control" id="radialControl" style="display:none; margin-top:8px;">
+        <div class="control-head">
+          <span>Radial Slices</span>
+          <span class="control-val" id="valSlices">6</span>
+        </div>
+        <input type="range" id="rangeSlices" min="2" max="16" step="1" value="6" />
+      </div>
+      <div class="toggle-row">
+        <span>Show Axis Guides</span>
+        <input type="checkbox" id="chkGuides" checked />
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
